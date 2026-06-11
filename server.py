@@ -2,9 +2,12 @@
 Server — FastAPI backend for the RAG Agent.
 
 Endpoints:
-  POST /api/ask      — ask the agent, returns JSON
-  POST /api/reindex  — re-index documents
-  GET  /             — serve frontend
+  POST /api/ask            — ask the agent, returns JSON
+  POST /api/reindex        — re-index documents
+  GET  /api/search-config  — current search pipeline config
+  POST /api/search-config  — update search strategy/alpha/rerank at runtime
+  GET  /api/info           — model & wiki info
+  GET  /                   — serve frontend
 """
 
 import logging
@@ -19,6 +22,7 @@ import uvicorn
 
 from agent import ask
 from indexer import index_all
+from retriever import get_search_config, update_search_config
 from config import WIKI_DIR, GEMINI_MODEL
 
 # --- Logging ---
@@ -62,6 +66,13 @@ class QueryResponse(BaseModel):
 class ErrorResponse(BaseModel):
     error: str
     detail: str = ""
+
+
+class SearchConfigRequest(BaseModel):
+    strategy: str | None = None          # "vector_only" | "bm25_only" | "hybrid"
+    alpha: float | None = None           # 0.0 - 1.0
+    rerank_enabled: bool | None = None
+    fusion_method: str | None = None     # "rrf" | "weighted"
 
 
 # --- Routes ---
@@ -113,6 +124,25 @@ async def api_reindex():
         tb = traceback.format_exc()
         logger.error(f"Index error: {tb}")
         return {"error": str(e), "detail": tb}
+
+
+@app.get("/api/search-config")
+async def get_config():
+    return get_search_config()
+
+
+@app.post("/api/search-config")
+async def post_config(req: SearchConfigRequest):
+    try:
+        updated = update_search_config(
+            strategy=req.strategy,
+            alpha=req.alpha,
+            rerank_enabled=req.rerank_enabled,
+            fusion_method=req.fusion_method,
+        )
+        return updated
+    except ValueError as e:
+        return {"error": str(e)}
 
 
 @app.get("/api/info")

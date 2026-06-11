@@ -29,6 +29,20 @@ CHUNK_OVERLAP = 100    # overlap between chunks to preserve context
 # --- Retrieval ---
 TOP_K = 5              # number of chunks returned per search
 
+# --- Hybrid Search ---
+RRF_K = 60                     # RRF constant (paper default)
+SEARCH_CANDIDATE_MULTIPLIER = 2  # fetch top_k * this from each source
+
+# --- Search Strategy ---
+SEARCH_STRATEGY = "hybrid"     # "vector_only" | "bm25_only" | "hybrid"
+HYBRID_ALPHA = 0.7             # vector weight in weighted fusion (0.0 = pure BM25, 1.0 = pure vector)
+FUSION_METHOD = "rrf"          # "rrf" | "weighted"
+
+# --- Re-ranking ---
+RERANK_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+RERANK_ENABLED = True              # toggle off to skip rerank step
+RERANK_CANDIDATE_MULTIPLIER = 3    # RRF returns top_k * this before reranking
+
 # --- System Prompt (fixed part, prompt-cached) ---
 SYSTEM_PROMPT = """You are an AI assistant that answers questions based on project documents.
 
