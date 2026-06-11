@@ -1,56 +1,56 @@
 # Cung AI Agent
 
-Cung AI Agent - AI Agent chạy local, tìm kiếm và hỏi đáp từ tài liệu dự án bằng Claude API + ChromaDB.
+Cung AI Agent - A local AI Agent for searching and answering questions from project documents using Claude API + ChromaDB.
 
-## Kiến trúc
+## Architecture
 
 ```
 User Query
-    │
-    ▼
-┌─────────────────────────────────────────┐
-│              Web UI (Gradio)            │
-└──────────────────┬──────────────────────┘
-                   │
-                   ▼
-┌─────────────────────────────────────────┐
-│              Agent Loop                 │
-│  1. Nhận query                          │
-│  2. Embed query (local)                 │
-│  3. Retrieve top-k chunks (ChromaDB)    │
-│  4. Gửi query + context → Claude API   │
-│  5. Trả lời + trích dẫn nguồn          │
-└──────────────────┬──────────────────────┘
-                   │
-          ┌────────┴────────┐
-          ▼                 ▼
-┌──────────────┐   ┌──────────────┐
-│  ChromaDB    │   │  Claude API  │
-│  (local)     │   │  (remote)    │
-│              │   │              │
-│  Vector DB   │   │  Reasoning   │
-│  + Metadata  │   │  + Answers   │
-└──────┬───────┘   └──────────────┘
-       │
-       ▼
-┌──────────────────────────────────────────┐
-│           Indexing Pipeline (local)       │
-│                                          │
-│  wiki/*.md, *.xlsx, *.docx               │
-│       ↓                                  │
-│  Chunking (800 tokens, overlap 100)      │
-│       ↓                                  │
-│  Embedding (all-MiniLM-L6-v2, ~80MB)    │
-│       ↓                                  │
-│  Lưu ChromaDB                            │
-│                                          │
-│  + File Watcher (watchdog) auto re-index │
-└──────────────────────────────────────────┘
+    |
+    v
++------------------------------------------+
+|              Web UI (Gradio)             |
++-------------------+----------------------+
+                    |
+                    v
++------------------------------------------+
+|              Agent Loop                  |
+|  1. Receive query                        |
+|  2. Embed query (local)                  |
+|  3. Retrieve top-k chunks (ChromaDB)     |
+|  4. Send query + context -> Claude API   |
+|  5. Return answer + cite sources         |
++-------------------+----------------------+
+                    |
+           +--------+--------+
+           v                 v
++----------------+   +----------------+
+|  ChromaDB      |   |  Claude API    |
+|  (local)       |   |  (remote)      |
+|                |   |                |
+|  Vector DB     |   |  Reasoning     |
+|  + Metadata    |   |  + Answers     |
++-------+--------+   +----------------+
+        |
+        v
++------------------------------------------+
+|        Indexing Pipeline (local)          |
+|                                          |
+|  wiki/*.md, *.xlsx, *.docx               |
+|       |                                  |
+|  Chunking (800 tokens, overlap 100)      |
+|       |                                  |
+|  Embedding (all-MiniLM-L6-v2, ~80MB)    |
+|       |                                  |
+|  Store in ChromaDB                       |
+|                                          |
+|  + File Watcher (watchdog) auto re-index |
++------------------------------------------+
 ```
 
-## Cài đặt
+## Installation
 
-### 1. Clone & tạo virtual environment
+### 1. Clone & create virtual environment
 
 ```bash
 cd project
@@ -59,44 +59,44 @@ source .venv/bin/activate  # Mac/Linux
 # .venv\Scripts\activate   # Windows
 ```
 
-### 2. Cài dependencies
+### 2. Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 3. Cấu hình API key
+### 3. Configure API key
 
 ```bash
 cp .env.example .env
-# Sửa file .env, điền API key:
+# Edit .env file, enter your API key:
 # ANTHROPIC_API_KEY=sk-ant-xxxxx
 ```
 
-### 4. Thêm tài liệu
+### 4. Add documents
 
-Đặt file `.md`, `.xlsx`, `.docx` vào thư mục `wiki/`.
+Place `.md`, `.xlsx`, `.docx` files into the `wiki/` directory.
 
-### 5. Index tài liệu
+### 5. Index documents
 
 ```bash
-python indexer.py          # Index lần đầu
-python indexer.py --force  # Index lại từ đầu (xóa data cũ)
+python indexer.py          # First-time indexing
+python indexer.py --force  # Re-index from scratch (deletes old data)
 ```
 
-### 6. Chạy Web UI
+### 6. Run Web UI
 
 ```bash
 python server.py
-# Mở browser: http://localhost:7860
+# Open browser: http://localhost:7860
 ```
 
-## Cơ chế Prompt Caching
+## Prompt Caching
 
-Prompt caching giúp giảm cost API khi gọi Claude nhiều lần:
+Prompt caching reduces API costs when calling Claude multiple times:
 
 ```python
-# Trong agent.py — system prompt được đánh dấu cache:
+# In agent.py — system prompt is marked for caching:
 system=[
     {
         "type": "text",
@@ -106,52 +106,58 @@ system=[
 ]
 ```
 
-- **Lần gọi đầu**: Anthropic cache system prompt (~200 tokens). Tính phí bình thường.
-- **Các lần sau (trong ~5 phút)**: system prompt được đọc từ cache → giảm input tokens → giảm cost.
-- **Chỉ cache phần cố định** (system prompt). Phần context từ RAG thay đổi mỗi query nên không cache.
+- **First call**: Anthropic caches the system prompt (~200 tokens). Charged at normal rate.
+- **Subsequent calls (within ~5 min)**: System prompt is read from cache -> reduces input tokens -> reduces cost.
+- **Only the fixed part is cached** (system prompt). The RAG context changes per query, so it is not cached.
 
-## Xử lý Conflict
+## Conflict Handling
 
-Agent tự phát hiện conflict khi context đến từ nhiều file nói khác nhau về cùng một chủ đề.
+The agent automatically detects conflicts when context from multiple files provides different information about the same topic.
 
-Ví dụ: `sample-api.md` ghi rate limit 100 req/phút, `sample-deployment.md` ghi 200 req/phút.
-→ Claude sẽ chỉ ra cả hai nguồn và để người dùng quyết định.
+Example: `sample-api.md` states rate limit is 100 req/min, `sample-deployment.md` states 200 req/min.
+-> Claude will highlight both sources and let the user decide.
 
 ## Demo Queries
 
-Sau khi index sample data, thử:
+After indexing sample data, try:
 
-1. **Tiếng Việt**: "API authentication hoạt động thế nào?"
-2. **Tiếng Anh**: "What is the rate limit for API requests?"
-   → Query này sẽ trigger conflict detection giữa 2 file.
+1. **Vietnamese**: "API authentication hoat dong the nao?"
+2. **English**: "What is the rate limit for API requests?"
+   -> This query will trigger conflict detection between the 2 files.
 
-## Cấu trúc Project
+## Project Structure
 
 ```
 project/
-├── .env.example       # Template cho API key
+├── .env.example       # API key template
 ├── .gitignore
 ├── requirements.txt
-├── config.py          # Tất cả settings
+├── config.py          # All settings
 ├── indexer.py         # Document loading + chunking + embedding + ChromaDB
-├── retriever.py       # Query → vector search → top-k chunks
+├── retriever.py       # Query -> vector search -> top-k chunks
 ├── agent.py           # Agent loop: retrieve + Claude API + prompt caching
 ├── watcher.py         # File watcher (auto re-index)
 ├── app.py             # Gradio web UI
-├── wiki/              # Thư mục tài liệu
+├── wiki/              # Documents directory
 │   ├── sample-api.md
 │   └── sample-deployment.md
 └── README.md
 ```
 
-## RAM Usage (ước tính)
+## RAM Usage (estimated)
 
-| Thành phần         | RAM     |
+| Component           | RAM     |
 |---------------------|---------|
 | Python runtime      | ~200MB  |
 | Embedding model     | ~80MB   |
 | ChromaDB            | ~200MB  |
 | Gradio              | ~100MB  |
-| **Tổng**            | **~600MB** |
+| **Total**           | **~600MB** |
 
+## Support
 
+If you find this project helpful, consider buying me a coffee!
+
+<p align="center">
+  <img src="templates/src/images/QRCode.PNG" alt="Buy me a coffee" width="250"/>
+</p>

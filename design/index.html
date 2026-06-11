@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cung AI Agent · AI Document Agent</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Hanken+Grotesk:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body class="grain">
+<div class="stage" id="stage">
+
+  <!-- top bar -->
+  <header class="topbar">
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <path d="M16 28C16 18 9 15 6 9c6 0 10 2 10 9 0-9 4-12 10-12-2 7-8 9-10 13Z" fill="var(--accent)" />
+        <path d="M16 28V14" stroke="var(--accent-ink)" stroke-width="1.6" stroke-linecap="round" />
+      </svg>
+      <span class="wordmark">Cung AI Agent</span>
+      <span class="brand-tag mono-label" data-i18n="kicker">Trợ lý tài liệu</span>
+    </div>
+    <div class="topbar-right">
+      <div class="idx-status">
+        <span class="idx-dot"></span>
+        <span id="idxText">5 tài liệu đã lập chỉ mục</span>
+        <span class="idx-sep">·</span>
+        <span class="idx-time" id="idxTime">cập nhật 2 phút trước</span>
+      </div>
+      <div class="seg" id="langToggle" role="tablist" aria-label="Language">
+        <button class="seg-btn on" role="tab" data-lang="vi" aria-selected="true">VI</button>
+        <button class="seg-btn" role="tab" data-lang="en" aria-selected="false">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- main canvas -->
+  <main class="canvas" id="canvas">
+    <div class="hero" id="hero">
+      <div class="hero-kicker mono-label" id="heroKicker" data-i18n="kicker">Trợ lý tài liệu</div>
+      <h1 class="hero-title serif" id="heroTitle">Hỏi gì<br />cũng được.</h1>
+      <p class="hero-sub" id="heroSub" data-i18n="sub">Đặt câu hỏi bằng ngôn ngữ tự nhiên — Cung AI Agent tìm trong kho tài liệu đã lập chỉ mục và trả lời kèm nguồn.</p>
+    </div>
+
+    <div class="composer-wrap" id="composerWrap">
+      <form class="composer" id="composer" autocomplete="off">
+        <span class="composer-lead">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.2-3.2"></path></svg>
+        </span>
+        <input class="composer-input" id="input" placeholder="Hỏi về tài liệu của bạn…" aria-label="Hỏi về tài liệu của bạn" />
+        <!-- error dot injected here by JS when needed -->
+        <button type="submit" class="composer-send" id="send" aria-label="Hỏi">
+          <span class="send-ic" id="sendIc"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V6M6 11l6-6 6 6"></path></svg></span>
+          <span class="send-label" id="sendLabel">Hỏi</span>
+        </button>
+      </form>
+
+      <div class="composer-foot">
+        <button class="reindex" id="reindex" type="button">
+          <span class="reindex-ic" id="reindexIc"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-1.6 5"></path><path d="M20 4v5h-5"></path></svg></span>
+          <span id="reindexLabel">Lập chỉ mục lại</span>
+        </button>
+        <button class="newq" id="newq" type="button" hidden>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c.5 4.2 1.8 5.5 6 6-4.2.5-5.5 1.8-6 6-.5-4.2-1.8-5.5-6-6 4.2-.5 5.5-1.8 6-6Z"></path></svg>
+          <span id="newqLabel">Câu hỏi mới</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="chips" id="chips">
+      <span class="chips-label mono-label" id="chipsLabel" data-i18n="suggestions">Gợi ý</span>
+      <div class="chips-row" id="chipsRow"></div>
+    </div>
+
+    <div class="result" id="result"></div>
+  </main>
+
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

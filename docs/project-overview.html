@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cung AI Agent - Project Overview</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface2: #334155;
+    --border: #475569;
+    --text: #e2e8f0;
+    --text-dim: #94a3b8;
+    --accent: #38bdf8;
+    --accent2: #818cf8;
+    --accent3: #34d399;
+    --accent4: #fb923c;
+    --accent5: #f472b6;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+
+  /* Header */
+  .header { text-align: center; padding: 3rem 2rem 2rem; background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); border-bottom: 1px solid var(--border); }
+  .header h1 { font-size: 2.5rem; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: .5rem; }
+  .header p { color: var(--text-dim); font-size: 1.1rem; max-width: 600px; margin: 0 auto; }
+  .badge-row { display: flex; gap: .5rem; justify-content: center; margin-top: 1rem; flex-wrap: wrap; }
+  .badge { padding: .25rem .75rem; border-radius: 999px; font-size: .75rem; font-weight: 600; }
+  .badge-blue { background: rgba(56,189,248,.15); color: var(--accent); border: 1px solid rgba(56,189,248,.3); }
+  .badge-purple { background: rgba(129,140,248,.15); color: var(--accent2); border: 1px solid rgba(129,140,248,.3); }
+  .badge-green { background: rgba(52,211,153,.15); color: var(--accent3); border: 1px solid rgba(52,211,153,.3); }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+  /* Section */
+  .section { margin-bottom: 3rem; }
+  .section-title { font-size: 1.4rem; font-weight: 700; margin-bottom: 1.5rem; display: flex; align-items: center; gap: .5rem; }
+  .section-title .icon { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+
+  /* Architecture Diagram */
+  .arch-diagram { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; overflow-x: auto; }
+  .arch-flow { display: flex; align-items: center; gap: 0; justify-content: center; flex-wrap: wrap; }
+  .arch-node { background: var(--surface2); border: 2px solid var(--border); border-radius: 12px; padding: 1rem 1.2rem; text-align: center; min-width: 130px; transition: all .2s; position: relative; }
+  .arch-node:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,.3); }
+  .arch-node .node-icon { font-size: 1.8rem; margin-bottom: .4rem; }
+  .arch-node .node-label { font-weight: 700; font-size: .85rem; }
+  .arch-node .node-sub { color: var(--text-dim); font-size: .7rem; margin-top: .2rem; }
+  .arch-node.blue { border-color: var(--accent); }
+  .arch-node.purple { border-color: var(--accent2); }
+  .arch-node.green { border-color: var(--accent3); }
+  .arch-node.orange { border-color: var(--accent4); }
+  .arch-node.pink { border-color: var(--accent5); }
+  .arch-arrow { font-size: 1.5rem; color: var(--text-dim); padding: 0 .3rem; flex-shrink: 0; }
+
+  /* Pipeline Diagram */
+  .pipeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+  .pipeline-step { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.2rem; position: relative; }
+  .pipeline-step .step-num { position: absolute; top: -10px; left: 16px; background: var(--accent); color: var(--bg); font-size: .7rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+  .pipeline-step h4 { margin-bottom: .3rem; font-size: .95rem; }
+  .pipeline-step p { color: var(--text-dim); font-size: .8rem; }
+
+  /* Model Cards */
+  .model-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
+  .model-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; }
+  .model-card .model-header { display: flex; align-items: center; gap: .75rem; margin-bottom: 1rem; }
+  .model-card .model-icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+  .model-card .model-name { font-weight: 700; font-size: 1rem; }
+  .model-card .model-type { color: var(--text-dim); font-size: .8rem; }
+  .model-card .spec-row { display: flex; justify-content: space-between; padding: .4rem 0; border-bottom: 1px solid rgba(255,255,255,.05); font-size: .85rem; }
+  .model-card .spec-row:last-child { border: none; }
+  .spec-label { color: var(--text-dim); }
+
+  /* Component Grid */
+  .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+  .comp-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.2rem; transition: all .2s; }
+  .comp-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .comp-card .comp-file { font-family: 'Fira Code', monospace; color: var(--accent); font-size: .8rem; margin-bottom: .4rem; }
+  .comp-card h4 { font-size: .95rem; margin-bottom: .3rem; }
+  .comp-card p { color: var(--text-dim); font-size: .8rem; }
+
+  /* Features */
+  .feat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; }
+  .feat-item { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.2rem; display: flex; gap: 1rem; align-items: flex-start; }
+  .feat-icon { font-size: 1.4rem; flex-shrink: 0; }
+  .feat-item h4 { font-size: .9rem; margin-bottom: .2rem; }
+  .feat-item p { color: var(--text-dim); font-size: .8rem; }
+
+  /* Tech Stack */
+  .tech-row { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .tech-chip { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: .5rem 1rem; font-size: .85rem; display: flex; align-items: center; gap: .5rem; }
+  .tech-chip .dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  /* Memory */
+  .mem-bar-container { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; }
+  .mem-item { margin-bottom: 1rem; }
+  .mem-item:last-child { margin-bottom: 0; }
+  .mem-label { display: flex; justify-content: space-between; font-size: .85rem; margin-bottom: .3rem; }
+  .mem-bar { height: 8px; background: var(--surface2); border-radius: 999px; overflow: hidden; }
+  .mem-fill { height: 100%; border-radius: 999px; transition: width .6s ease; }
+
+  /* Footer */
+  .footer { text-align: center; padding: 2rem; color: var(--text-dim); font-size: .8rem; border-top: 1px solid var(--border); margin-top: 2rem; }
+
+  @media (max-width: 600px) {
+    .header h1 { font-size: 1.6rem; }
+    .arch-flow { flex-direction: column; }
+    .arch-arrow { transform: rotate(90deg); }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <h1>Cung AI Agent</h1>
+  <p>AI Assistant using Retrieval-Augmented Generation on internal documents, running entirely locally</p>
+  <div class="badge-row">
+    <span class="badge badge-blue">Python</span>
+    <span class="badge badge-purple">Gemini API</span>
+    <span class="badge badge-green">ChromaDB</span>
+    <span class="badge badge-blue">Gradio UI</span>
+    <span class="badge badge-purple">Sentence Transformers</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- Architecture Overview -->
+  <div class="section">
+    <div class="section-title">
+      <div class="icon" style="background:rgba(56,189,248,.15);">&#9881;</div>
+      Architecture Overview
+    </div>
+    <div class="arch-diagram">
+      <div class="arch-flow">
+        <div class="arch-node blue">
+          <div class="node-icon">&#128100;</div>
+          <div class="node-label">User</div>
+          <div class="node-sub">Gradio Web UI</div>
+        </div>
+        <div class="arch-arrow">&#10132;</div>
+        <div class="arch-node purple">
+          <div class="node-icon">&#129302;</div>
+          <div class="node-label">Agent</div>
+          <div class="node-sub">agent.py</div>
+        </div>
+        <div class="arch-arrow">&#10132;</div>
+        <div class="arch-node green">
+          <div class="node-icon">&#128269;</div>
+          <div class="node-label">Retriever</div>
+          <div class="node-sub">retriever.py</div>
+        </div>
+        <div class="arch-arrow">&#10132;</div>
+        <div class="arch-node orange">
+          <div class="node-icon">&#128451;</div>
+          <div class="node-label">ChromaDB</div>
+          <div class="node-sub">Vector Store</div>
+        </div>
+        <div class="arch-arrow">&#8592;</div>
+        <div class="arch-node pink">
+          <div class="node-icon">&#128196;</div>
+          <div class="node-label">Indexer</div>
+          <div class="node-sub">indexer.py</div>
+        </div>
+        <div class="arch-arrow">&#8592;</div>
+        <div class="arch-node blue">
+          <div class="node-icon">&#128193;</div>
+          <div class="node-label">wiki/</div>
+          <div class="node-sub">.md .docx .xlsx</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data Pipeline -->
+  <div class="section">
+    <div class="section-title">
+      <div class="icon" style="background:rgba(129,140,248,.15);">&#9654;</div>
+      Data Processing Pipeline
+    </div>
+    <div class="pipeline">
+      <div class="pipeline-step">
+        <span class="step-num">1</span>
+        <h4>Load Documents</h4>
+        <p>Read files from wiki/ &mdash; supports Markdown, Word (.docx), Excel (.xlsx)</p>
+      </div>
+      <div class="pipeline-step">
+        <span class="step-num">2</span>
+        <h4>Chunking</h4>
+        <p>Split documents into ~800-token chunks with 100-token overlap to preserve context</p>
+      </div>
+      <div class="pipeline-step">
+        <span class="step-num">3</span>
+        <h4>Embedding</h4>
+        <p>Encode each chunk into a vector using all-MiniLM-L6-v2 (runs locally)</p>
+      </div>
+      <div class="pipeline-step">
+        <span class="step-num">4</span>
+        <h4>Store</h4>
+        <p>Save vectors + metadata to ChromaDB (persistent, cosine similarity)</p>
+      </div>
+      <div class="pipeline-step">
+        <span class="step-num">5</span>
+        <h4>Query &amp; Retrieve</h4>
+        <p>Embed user query, find top-5 most similar chunks from DB</p>
+      </div>
+      <div class="pipeline-step">
+        <span class="step-num">6</span>
+        <h4>Generate Answer</h4>
+        <p>Send context + query to Claude API, receive answer with source citations</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Models -->
+  <div class="section">
+    <div class="section-title">
+      <div class="icon" style="background:rgba(52,211,153,.15);">&#129504;</div>
+      Models Used
+    </div>
+    <div class="model-grid">
+      <div class="model-card">
+        <div class="model-header">
+          <div class="model-icon" style="background:rgba(129,140,248,.15);">&#9889;</div>
+          <div>
+            <div class="model-name">Gemini 2.5 Flash</div>
+            <div class="model-type">Large Language Model (LLM)</div>
+          </div>
+        </div>
+        <div class="spec-row"><span class="spec-label">Model ID</span><span>gemini-2.5-flash</span></div>
+        <div class="spec-row"><span class="spec-label">Max Output</span><span>2,048 tokens</span></div>
+        <div class="spec-row"><span class="spec-label">Context Window</span><span>1M tokens</span></div>
+        <div class="spec-row"><span class="spec-label">Role</span><span>Generate answers from context</span></div>
+        <div class="spec-row"><span class="spec-label">Cost</span><span>&#10003; Free (1,500 req/day)</span></div>
+        <div class="spec-row"><span class="spec-label">Runs on</span><span>Google AI Studio (cloud)</span></div>
+      </div>
+      <div class="model-card">
+        <div class="model-header">
+          <div class="model-icon" style="background:rgba(56,189,248,.15);">&#128202;</div>
+          <div>
+            <div class="model-name">all-MiniLM-L6-v2</div>
+            <div class="model-type">Sentence Embedding Model</div>
+          </div>
+        </div>
+        <div class="spec-row"><span class="spec-label">Framework</span><span>Sentence Transformers</span></div>
+        <div class="spec-row"><span class="spec-label">Size</span><span>~80MB</span></div>
+        <div class="spec-row"><span class="spec-label">Role</span><span>Vectorize documents &amp; queries</span></div>
+        <div class="spec-row"><span class="spec-label">Similarity</span><span>Cosine</span></div>
+        <div class="spec-row"><span class="spec-label">Runs on</span><span>Local (CPU)</span></div>
+      </div>
+      <div class="model-card">
+        <div class="model-header">
+          <div class="model-icon" style="background:rgba(251,146,60,.15);">&#128230;</div>
+          <div>
+            <div class="model-name">ChromaDB</div>
+            <div class="model-type">Vector Database</div>
+          </div>
+        </div>
+        <div class="spec-row"><span class="spec-label">Storage</span><span>Persistent (SQLite)</span></div>
+        <div class="spec-row"><span class="spec-label">Metric</span><span>Cosine Similarity</span></div>
+        <div class="spec-row"><span class="spec-label">Role</span><span>Store &amp; query vectors</span></div>
+        <div class="spec-row"><span class="spec-label">Metadata</span><span>source, chunk_index, type</span></div>
+        <div class="spec-row"><span class="spec-label">Runs on</span><span>Local (embedded)</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Components -->
+  <div class="section">
+    <div class="section-title">
+      <div class="icon" style="background:rgba(244,114,182,.15);">&#128230;</div>
+      Core Components
+    </div>
+    <div class="comp-grid">
+      <div class="comp-card">
+        <div class="comp-file">app.py</div>
+        <h4>Web UI</h4>
+        <p>Gradio interface: enter questions, view answers, source citations, token stats</p>
+      </div>
+      <div class="comp-card">
+        <div class="comp-file">agent.py</div>
+        <h4>Agent Loop</h4>
+        <p>Main orchestrator: retrieve context &#8594; call Claude API &#8594; parse response</p>
+      </div>
+      <div class="comp-card">
+        <div class="comp-file">retriever.py</div>
+        <h4>Retriever</h4>
+        <p>Embed query, find top-k chunks from ChromaDB, format context with sources</p>
+      </div>
+      <div class="comp-card">
+        <div class="comp-file">indexer.py</div>
+        <h4>Indexer</h4>
+        <p>Load documents, chunk, embed, upsert into ChromaDB with metadata</p>
+      </div>
+      <div class="comp-card">
+        <div class="comp-file">watcher.py</div>
+        <h4>File Watcher</h4>
+        <p>Monitor wiki/ with watchdog, auto re-index when files change</p>
+      </div>
+      <div class="comp-card">
+        <div class="comp-file">config.py</div>
+        <h4>Config</h4>
+        <p>Centralized configuration: model, chunk size, API key, paths, system prompt</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Key Features -->
+  <div class="section">
+    <div class="section-title">
+      <div class="icon" style="background:rgba(56,189,248,.15);">&#10024;</div>
+      Key Features
+    </div>
+    <div class="feat-grid">
+      <div class="feat-item">
+        <div class="feat-icon">&#9889;</div>
+        <div><h4>Prompt Caching</h4><p>Cache system prompt after first call, reducing API cost for subsequent queries</p></div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-icon">&#9888;&#65039;</div>
+        <div><h4>Conflict Detection</h4><p>Detect conflicting information across documents, citing both sources</p></div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-icon">&#128260;</div>
+        <div><h4>Real-time Indexing</h4><p>File watcher auto-updates ChromaDB when documents in wiki/ change</p></div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-icon">&#127760;</div>
+        <div><h4>Multilingual</h4><p>Ask in Vietnamese or English, answers in the same language</p></div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-icon">&#128200;</div>
+        <div><h4>Similarity Scoring</h4><p>Display cosine similarity score (0-1) for each retrieved chunk</p></div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-icon">&#128190;</div>
+        <div><h4>100% Local Embedding</h4><p>Embedding model runs entirely on your machine, no external API needed</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tech Stack -->
+  <div class="section">
+    <div class="section-title">
+      <div class="icon" style="background:rgba(251,146,60,.15);">&#128736;</div>
+      Tech Stack
+    </div>
+    <div class="tech-row">
+      <div class="tech-chip"><span class="dot" style="background:#38bdf8;"></span>google-genai &ge;1.0.0</div>
+      <div class="tech-chip"><span class="dot" style="background:#34d399;"></span>chromadb &ge;0.5.0</div>
+      <div class="tech-chip"><span class="dot" style="background:#818cf8;"></span>sentence-transformers &ge;3.0.0</div>
+      <div class="tech-chip"><span class="dot" style="background:#fb923c;"></span>gradio &ge;4.0.0</div>
+      <div class="tech-chip"><span class="dot" style="background:#f472b6;"></span>python-docx &ge;1.1.0</div>
+      <div class="tech-chip"><span class="dot" style="background:#38bdf8;"></span>openpyxl &ge;3.1.0</div>
+      <div class="tech-chip"><span class="dot" style="background:#34d399;"></span>watchdog &ge;4.0.0</div>
+      <div class="tech-chip"><span class="dot" style="background:#818cf8;"></span>python-dotenv &ge;1.0.0</div>
+    </div>
+  </div>
+
+  <!-- Memory Footprint -->
+  <div class="section">
+    <div class="section-title">
+      <div class="icon" style="background:rgba(244,114,182,.15);">&#128187;</div>
+      RAM Footprint (~600MB total)
+    </div>
+    <div class="mem-bar-container">
+      <div class="mem-item">
+        <div class="mem-label"><span>Python Runtime</span><span style="color:var(--accent);">~200MB</span></div>
+        <div class="mem-bar"><div class="mem-fill" style="width:33%;background:var(--accent);"></div></div>
+      </div>
+      <div class="mem-item">
+        <div class="mem-label"><span>ChromaDB</span><span style="color:var(--accent4);">~200MB</span></div>
+        <div class="mem-bar"><div class="mem-fill" style="width:33%;background:var(--accent4);"></div></div>
+      </div>
+      <div class="mem-item">
+        <div class="mem-label"><span>Gradio UI</span><span style="color:var(--accent2);">~100MB</span></div>
+        <div class="mem-bar"><div class="mem-fill" style="width:17%;background:var(--accent2);"></div></div>
+      </div>
+      <div class="mem-item">
+        <div class="mem-label"><span>Embedding Model (MiniLM)</span><span style="color:var(--accent3);">~80MB</span></div>
+        <div class="mem-bar"><div class="mem-fill" style="width:13%;background:var(--accent3);"></div></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  Cung AI Agent &mdash; Built with Python, Gemini API, ChromaDB &amp; Sentence Transformers<br>
+  Minimum requirements: 8GB RAM &bull; Python 3.10+
+</div>
+
+</body>
+</html>
